@@ -24,6 +24,19 @@ export namespace DataLoader {
   /** Client-level PostgREST settings (e.g. `PostgrestVersion`), as supabase-js infers them. */
   export type ClientOptions = { PostgrestVersion?: string };
 
+  /**
+   * Any `SupabaseClient` whose database exposes a `public` schema, regardless
+   * of the PostgREST version inferred from `__InternalSupabase` or explicit
+   * client options.
+   */
+  export type GenericClient = SupabaseClient<
+    GenericDatabase,
+    any,
+    'public',
+    GenericSchema,
+    { PostgrestVersion: string }
+  >;
+
   export type ExtractClientOptions<Client> =
     Client extends SupabaseClient<any, any, any, any, infer Options>
       ? Options
@@ -349,7 +362,11 @@ export namespace DataLoader {
     Database extends GenericDatabase,
     TableName extends keyof Tables<Database>,
     Selection extends Query<Database, TableName> = StarOperator,
-    Options extends ClientOptions = { PostgrestVersion: '12' },
+    Options extends ClientOptions = Database extends {
+      __InternalSupabase: infer Internal extends ClientOptions;
+    }
+      ? Internal
+      : { PostgrestVersion: '12' },
   > = Selection extends StarOperator
     ? Row<Database, TableName>
     : Selection extends string
@@ -377,7 +394,7 @@ export namespace DataLoader {
   };
 
   export interface DataLoaderProps<
-    Client extends SupabaseClient<DataLoader.GenericDatabase>,
+    Client extends GenericClient,
     TableName extends DataLoader.TableNames<ExtractDatabase<Client>>,
     Query extends DataLoader.Query<ExtractDatabase<Client>, TableName> =
       StarOperator,
@@ -405,7 +422,7 @@ export namespace DataLoader {
    * `where` function receives and must return.
    */
   export type QueryBuilder<
-    Client extends SupabaseClient<GenericDatabase>,
+    Client extends GenericClient,
     TableName extends TableNames<ExtractDatabase<Client>>,
   > = PostgrestFilterBuilder<
     ExtractClientOptions<Client>,
@@ -424,12 +441,19 @@ export namespace DataLoader {
     'GET'
   >;
 
-  export type ExtractDatabase<Client> =
-    Client extends SupabaseClient<
-      infer Database extends DataLoader.GenericDatabase
-    >
-      ? Database
-      : never;
+  export type ExtractDatabase<Client> = Client extends GenericClient
+    ? Client extends SupabaseClient<
+        infer Database extends DataLoader.GenericDatabase,
+        any,
+        any,
+        infer Schema,
+        any
+      >
+      ? [Schema] extends [never]
+        ? never
+        : Database
+      : never
+    : never;
 
   export type ReturnData<
     Data extends object | undefined,

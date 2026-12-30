@@ -5,8 +5,6 @@ import type { ReactElement } from 'react';
 
 import { useRouter } from 'next/navigation';
 
-import type { SupabaseClient } from '@supabase/supabase-js';
-
 import type { UseQueryOptions } from '@tanstack/react-query';
 
 import type { DataLoader } from '@makerkit/data-loader-supabase-core';
@@ -16,7 +14,7 @@ import { useSupabaseQuery } from './use-supabase-query';
 const PAGE_SIZE = 10;
 
 interface DataLoaderProps<
-  Client extends SupabaseClient<DataLoader.GenericDatabase>,
+  Client extends DataLoader.GenericClient,
   TableName extends keyof DataLoader.Tables<DataLoader.ExtractDatabase<Client>>,
   Query extends DataLoader.Query<
     DataLoader.ExtractDatabase<Client>,
@@ -37,7 +35,12 @@ interface DataLoaderProps<
     UseQueryOptions<
       {
         data: DataLoader.TransformData<
-          DataLoader.Data<DataLoader.ExtractDatabase<Client>, TableName, Query>,
+          DataLoader.Data<
+            DataLoader.ExtractDatabase<Client>,
+            TableName,
+            Query,
+            DataLoader.ExtractClientOptions<Client>
+          >,
           CamelCase,
           Single
         >;
@@ -47,7 +50,12 @@ interface DataLoaderProps<
       Error,
       {
         data: DataLoader.TransformData<
-          DataLoader.Data<DataLoader.ExtractDatabase<Client>, TableName, Query>,
+          DataLoader.Data<
+            DataLoader.ExtractDatabase<Client>,
+            TableName,
+            Query,
+            DataLoader.ExtractClientOptions<Client>
+          >,
           CamelCase,
           Single
         >;
@@ -61,7 +69,12 @@ interface DataLoaderProps<
   children: (props: {
     result: {
       data: DataLoader.TransformData<
-        DataLoader.Data<DataLoader.ExtractDatabase<Client>, TableName, Query>,
+        DataLoader.Data<
+          DataLoader.ExtractDatabase<Client>,
+          TableName,
+          Query,
+          DataLoader.ExtractClientOptions<Client>
+        >,
         CamelCase,
         Single
       >;
@@ -84,7 +97,7 @@ interface DataLoaderProps<
  * @constructor
  */
 export function ClientDataLoader<
-  Client extends SupabaseClient<DataLoader.GenericDatabase>,
+  Client extends DataLoader.GenericClient,
   TableName extends keyof DataLoader.Tables<DataLoader.ExtractDatabase<Client>>,
   Query extends DataLoader.Query<
     DataLoader.ExtractDatabase<Client>,
