@@ -1,5 +1,3 @@
-import { SupabaseClient } from '@supabase/supabase-js';
-
 import { useQuery, UseQueryOptions } from '@tanstack/react-query';
 
 import {
@@ -13,7 +11,7 @@ import {
  * count, error status, and loading status.
  */
 export function useSupabaseQuery<
-  Client extends SupabaseClient<DataLoader.GenericDatabase>,
+  Client extends DataLoader.GenericClient,
   TableName extends keyof DataLoader.Tables<DataLoader.ExtractDatabase<Client>>,
   Selection extends DataLoader.Query<
     DataLoader.ExtractDatabase<Client>,
@@ -36,7 +34,8 @@ export function useSupabaseQuery<
             DataLoader.Data<
               DataLoader.ExtractDatabase<Client>,
               TableName,
-              Selection
+              Selection,
+              DataLoader.ExtractClientOptions<Client>
             >,
             CamelCase,
             Single
@@ -50,7 +49,8 @@ export function useSupabaseQuery<
             DataLoader.Data<
               DataLoader.ExtractDatabase<Client>,
               TableName,
-              Selection
+              Selection,
+              DataLoader.ExtractClientOptions<Client>
             >,
             CamelCase,
             Single
@@ -89,7 +89,8 @@ export function useSupabaseQuery<
         DataLoader.Data<
           DataLoader.ExtractDatabase<Client>,
           TableName,
-          Selection
+          Selection,
+          DataLoader.ExtractClientOptions<Client>
         >,
         CamelCase,
         Single

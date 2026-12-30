@@ -1,5 +1,3 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
-
 import { objectToCamel } from 'ts-case-convert';
 
 import { DataLoader } from './data-loader-types';
@@ -10,7 +8,7 @@ import { buildPostgrestQuery } from './utils';
  * @description Builds a query for a Supabase data provider.
  */
 export async function fetchDataFromSupabase<
-  Client extends SupabaseClient<DataLoader.GenericDatabase>,
+  Client extends DataLoader.GenericClient,
   TableName extends keyof DataLoader.Tables<DataLoader.ExtractDatabase<Client>>,
   Query extends DataLoader.Query<
     DataLoader.ExtractDatabase<Client>,

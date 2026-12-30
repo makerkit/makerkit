@@ -1,7 +1,5 @@
 import type { ReactElement } from 'react';
 
-import { SupabaseClient } from '@supabase/supabase-js';
-
 import {
   DataLoader,
   fetchDataFromSupabase,
@@ -13,7 +11,7 @@ const PAGE_SIZE = 10;
  * Represents an interface for loading server data using a Data Loader.
  */
 export interface ServerDataLoaderProps<
-  Client extends SupabaseClient<DataLoader.GenericDatabase>,
+  Client extends DataLoader.GenericClient,
   TableName extends keyof DataLoader.Tables<DataLoader.ExtractDatabase<Client>>,
   Query extends DataLoader.Query<
     DataLoader.ExtractDatabase<Client>,
@@ -30,7 +28,12 @@ export interface ServerDataLoaderProps<
 > {
   children: (props: {
     data: DataLoader.TransformData<
-      DataLoader.Data<DataLoader.ExtractDatabase<Client>, TableName, Query>,
+      DataLoader.Data<
+        DataLoader.ExtractDatabase<Client>,
+        TableName,
+        Query,
+        DataLoader.ExtractClientOptions<Client>
+      >,
       CamelCase,
       Single
     >;
@@ -58,7 +61,7 @@ export interface ServerDataLoaderProps<
  * @throws {Error} - If the data retrieval from the server fails.
  */
 export async function ServerDataLoader<
-  Client extends SupabaseClient<DataLoader.GenericDatabase>,
+  Client extends DataLoader.GenericClient,
   TableName extends keyof DataLoader.Tables<DataLoader.ExtractDatabase<Client>>,
   Query extends DataLoader.Query<
     DataLoader.ExtractDatabase<Client>,
